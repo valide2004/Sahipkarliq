@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeBase.az | Azərbaycanın İT Gələcəyi</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        /* Custom Animations */
+        .fade-up { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+        
+        .glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255, 255, 255, 0.3); }
+        
+        /* Dashboard Scroll */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .dark-scroll ::-webkit-scrollbar-thumb { background: #334155; }
+        .dark-scroll ::-webkit-scrollbar-track { background: #0f172a; }
+
+        /* SPA Logic */
+        section { display: none; }
+        section.active { display: block; animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Stats Counter Animation */
+        @property --num {
+            syntax: "<integer>";
+            initial-value: 0;
+            inherits: false;
+        }
+        
+        /* Roadmap Step Connector */
+        .step-connector::before {
+            content: '';
+            position: absolute;
+            top: 2rem;
+            bottom: -2rem;
+            left: 15px;
+            width: 2px;
+            background-color: #e2e8f0;
+            z-index: 0;
+        }
+        .step-connector:last-child::before { display: none; }
+
+        /* Active Tab Style */
+        .tab-active {
+            background-color: #1e1e2e;
+            color: #60a5fa;
+            border-top: 2px solid #3b82f6;
+        }
+        .tab-inactive {
+            color: #64748b;
+            background-color: #18181b;
+        }
+        .tab-inactive:hover {
+            color: #94a3b8;
+            background-color: #1e1e2e;
+        }
+
+        /* Sidebar Active Item */
+        .nav-item.active {
+            background-color: #2563eb;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
+        }
+        .nav-item.active i { color: white; }
+        .nav-item:not(.active) { color: #94a3b8; }
+        .nav-item:not(.active):hover { background-color: #1e293b; color: white; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden selection:bg-blue-600 selection:text-white">
+
+    <!-- --- NAVBAR --- -->
+    <nav class="fixed w-full top-0 z-50 glass h-20 flex items-center transition-all duration-300">
+        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            <div onclick="route('home')" class="flex items-center gap-2 cursor-pointer group select-none">
+                <div class="bg-blue-600 p-2 rounded-xl shadow-lg shadow-blue-600/20 group-hover:scale-105 transition">
+                    <i data-lucide="code-2" class="text-white w-6 h-6"></i>
+                </div>
+                <span class="text-2xl font-bold text-slate-900 tracking-tight group-hover:text-blue-900 transition">CodeBase</span>
+            </div>
+
+            <div class="hidden md:flex items-center gap-8">
+                <button onclick="route('home')" class="text-sm font-medium text-slate-600 hover:text-blue-600 transition">Ana Səhifə</button>
+                <button onclick="route('courses')" class="text-sm font-medium text-slate-600 hover:text-blue-600 transition">Tədris</button>
+                <button onclick="route('pricing')" class="text-sm font-medium text-slate-600 hover:text-blue-600 transition">Qiymətlər</button>
+                <button onclick="route('home', 'events')" class="text-sm font-medium text-slate-600 hover:text-blue-600 transition">Tədbirlər</button>
+                <div class="h-5 w-px bg-slate-300"></div>
+                <button onclick="openLoginModal()" class="text-sm font-bold text-slate-700 hover:text-blue-600 transition">Giriş</button>
+                <button onclick="route('dashboard')" class="bg-slate-900 hover:bg-blue-700 text-white px-6 py-2.5 rounded-full font-bold text-sm transition shadow-lg hover:shadow-xl hover:-translate-y-0.5 flex items-center gap-2">
+                    Pulsuz Başla <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- --- HOME PAGE --- -->
+    <section id="home" class="active pt-32">
+        <!-- Hero Section -->
+        <div class="max-w-7xl mx-auto px-4 pb-24 text-center">
+            <div class="inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-4 py-1.5 rounded-full text-xs font-bold border border-blue-100 mb-8 fade-up">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+                </span>
+                YENİ: Payız Kohortuna qeydiyyat başladı (Son 3 yer)
+            </div>
+            <h1 class="text-5xl md:text-7xl font-extrabold text-slate-900 tracking-tight mb-6 leading-tight fade-up" style="transition-delay: 100ms;">
+                Gələcəyini <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Kodla.</span> <br>
+                Öz Dilində, Öz Tempində.
+            </h1>
+            <p class="text-xl text-slate-600 mb-10 leading-relaxed max-w-2xl mx-auto fade-up" style="transition-delay: 200ms;">
+                Azərbaycanın ilk interaktiv İT akademiyası. Video izləməklə vaxt itirmə, brauzerində real layihələr kodlayaraq öyrən.
+            </p>
+            <div class="flex justify-center gap-4 fade-up" style="transition-delay: 300ms;">
+                <button onclick="route('dashboard')" class="bg-blue-600 text-white px-8 py-4 rounded-2xl font-bold shadow-xl shadow-blue-600/30 hover:bg-blue-700 transition transform hover:-translate-y-1 flex items-center gap-2">
+                    <i data-lucide="terminal" class="w-5 h-5"></i> Təlimə Başla
+                </button>
+                <button onclick="route('courses')" class="bg-white border border-slate-200 text-slate-700 px-8 py-4 rounded-2xl font-bold hover:bg-slate-50 transition flex items-center gap-2">
+                    <i data-lucide="play-circle" class="w-5 h-5"></i> Demoya Bax
+                </button>
+            </div>
+
+            <!-- Hero Dashboard Preview -->
+            <div class="mt-20 relative max-w-5xl mx-auto fade-up" style="transition-delay: 400ms;">
+                <div class="absolute -inset-1 bg-gradient-to-r from-blue-500 to-purple-500 rounded-[2rem] blur opacity-20"></div>
+                <div class="relative bg-[#0f172a] rounded-[1.5rem] shadow-2xl border border-slate-800 overflow-hidden">
+                    <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-[#1e293b]">
+                        <div class="flex gap-1.5">
+                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                        </div>
+                        <div class="text-xs text-slate-400 font-mono">CodeBase Environment v2.4</div>
+                        <div class="w-12"></div>
+                    </div>
+                    <div class="grid md:grid-cols-2 h-[400px]">
+                        <div class="p-6 font-mono text-sm text-blue-100 border-r border-slate-800 bg-[#0f172a] text-left">
+                            <div class="flex text-slate-500 text-xs mb-4 gap-4 border-b border-slate-800 pb-2">
+                                <span class="text-blue-400 border-b border-blue-400">main.py</span>
+                                <span>data.csv</span>
+                                <span>config.json</span>
+                            </div>
+                            <p><span class="text-purple-400">import</span> pandas <span class="text-purple-400">as</span> pd</p>
+                            <br>
+                            <p class="text-slate-500"># Verilənləri yükləyirik</p>
+                            <p>df = pd.read_csv(<span class="text-green-400">"baku_housing.csv"</span>)</p>
+                            <br>
+                            <p class="text-slate-500"># Qiymət analizi</p>
+                            <p><span class="text-purple-400">def</span> <span class="text-blue-400">analiz_et</span>(data):</p>
+                            <p class="pl-4">mean_price = data[<span class="text-green-400">'price'</span>].mean()</p>
+                            <p class="pl-4"><span class="text-purple-400">return</span> mean_price</p>
+                            <br>
+                            <p>print(f<span class="text-green-400">"Ortalama: {analiz_et(df)} AZN"</span>)</p>
+                        </div>
+                        <div class="bg-[#1e293b] p-8 flex flex-col justify-center items-center text-center relative">
+                            <div class="absolute top-4 right-4 bg-green-500/10 text-green-400 text-xs px-2 py-1 rounded border border-green-500/20">Online</div>
+                            <div class="w-20 h-20 bg-blue-600/10 rounded-full flex items-center justify-center mb-6 animate-pulse">
+                                <i data-lucide="cpu" class="w-10 h-10 text-blue-500"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-xl mb-2">Real-time Code Execution</h3>
+                            <p class="text-slate-400 text-sm mb-8 max-w-xs">Kodunuz bulud serverlərimizdə saniyənin onda biri sürətilə icra olunur.</p>
+                            <div class="bg-black/50 rounded-lg p-4 w-full max-w-xs border border-slate-700 font-mono text-xs text-left">
+                                <span class="text-green-400">user@codebase:~$</span> python main.py<br>
+                                <span class="text-slate-300">Ortalama: 145,200 AZN</span><br>
+                                <span class="text-green-400">user@codebase:~$</span> _
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="bg-white py-16 border-y border-slate-200" id="stats-section">
+            <div class="max-w-7xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div class="space-y-2">
+                    <div class="text-4xl md:text-5xl font-extrabold text-slate-900 counter" data-target="1250">0</div>
+                    <div class="text-slate-500 text-sm font-bold uppercase tracking-widest">Aktiv Tələbə</div>
+                </div>
+                <div class="space-y-2">
+                    <div class="text-4xl md:text-5xl font-extrabold text-blue-600 counter" data-target="85">0</div>
+                    <div class="text-slate-500 text-sm font-bold uppercase tracking-widest">% İşlə Təminat</div>
+                </div>
+                <div class="space-y-2">
+                    <div class="text-4xl md:text-5xl font-extrabold text-slate-900 counter" data-target="15400">0</div>
+                    <div class="text-slate-500 text-sm font-bold uppercase tracking-widest">Yazılan Kod Sətri</div>
+                </div>
+                <div class="space-y-2">
+                    <div class="text-4xl md:text-5xl font-extrabold text-purple-600 counter" data-target="24">0</div>
+                    <div class="text-slate-500 text-sm font-bold uppercase tracking-widest">Partnyor Şirkət</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Why Us (Restored) -->
+        <div class="bg-slate-50 py-24">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold text-slate-900">Niyə CodeBase?</h2>
+                    <p class="text-slate-600 mt-4">Sadəcə kurs deyil, tamhüquqlu karyera akseleratoru.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[300px]">
+                    <!-- Card 1: Language -->
+                    <div class="md:col-span-2 bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm flex flex-col justify-between relative overflow-hidden group">
+                        <div class="relative z-10">
+                            <div class="bg-blue-100 w-12 h-12 rounded-xl flex items-center justify-center mb-6 text-blue-600"><i data-lucide="globe" class="w-6 h-6"></i></div>
+                            <h3 class="text-2xl font-bold mb-2">Ana Dilində Təhsil</h3>
+                            <p class="text-slate-600 max-w-md">İngilis dili baryerini aşın. Mürəkkəb texniki terminləri sadə Azərbaycan dilində öyrənin.</p>
+                        </div>
+                        <div class="absolute right-0 bottom-0 w-64 h-64 bg-gradient-to-tl from-blue-50 to-transparent rounded-tl-full opacity-50 group-hover:scale-110 transition duration-500"></div>
+                    </div>
+
+                    <!-- Card 2: Interactive -->
+                    <div class="bg-slate-900 text-white p-8 rounded-[2rem] border border-slate-800 shadow-sm flex flex-col justify-between relative overflow-hidden group">
+                        <div class="relative z-10">
+                            <div class="bg-slate-800 w-12 h-12 rounded-xl flex items-center justify-center mb-6 text-white"><i data-lucide="terminal" class="w-6 h-6"></i></div>
+                            <h3 class="text-2xl font-bold mb-2">İnteraktiv</h3>
+                            <p class="text-slate-400">Video izləməklə yox, kod yazaraq öyrən.</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Mentorship -->
+                    <div class="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm flex flex-col justify-between group">
+                        <div>
+                            <div class="bg-purple-100 w-12 h-12 rounded-xl flex items-center justify-center mb-6 text-purple-600"><i data-lucide="users" class="w-6 h-6"></i></div>
+                            <h3 class="text-2xl font-bold mb-2">Mentor Dəstəyi</h3>
+                            <p class="text-slate-600">Həftəlik canlı sessiyalar.</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Projects -->
+                    <div class="md:col-span-2 bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-8 rounded-[2rem] shadow-lg flex flex-col justify-between relative overflow-hidden">
+                        <div class="relative z-10">
+                            <div class="bg-white/20 w-12 h-12 rounded-xl flex items-center justify-center mb-6 text-white backdrop-blur-sm"><i data-lucide="briefcase" class="w-6 h-6"></i></div>
+                            <h3 class="text-2xl font-bold mb-2">Real Bazar Layihələri</h3>
+                            <p class="text-blue-100 max-w-md">Standart nümunələr yox, Kapital Bank, Umico və Trendyol kimi şirkətlərin real dataları üzərində işləyin.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Testimonials (Restored) -->
+        <div class="bg-white py-24 border-y border-slate-100">
+            <div class="max-w-7xl mx-auto px-4">
+                <h2 class="text-3xl font-bold text-center mb-16">Tələbələrimiz Nə Deyir?</h2>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Review 1 -->
+                    <div class="bg-slate-50 p-8 rounded-3xl border border-slate-100 relative">
+                        <div class="flex gap-1 text-yellow-400 mb-4"><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i></div>
+                        <p class="text-slate-700 mb-6 italic">"Universitetdə 4 ilə öyrənə bilmədiyim praktikanı burada 6 aya qazandım. İndi Junior Backendçi kimi çalışıram."</p>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-slate-300 rounded-full overflow-hidden"><div class="w-full h-full bg-blue-500 flex items-center justify-center text-white font-bold">FM</div></div>
+                            <div>
+                                <div class="font-bold">Fərid Məmmədov</div>
+                                <div class="text-xs text-slate-500">Backend Developer @ PASHA Bank</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Review 2 -->
+                    <div class="bg-slate-50 p-8 rounded-3xl border border-slate-100 relative">
+                        <div class="flex gap-1 text-yellow-400 mb-4"><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i></div>
+                        <p class="text-slate-700 mb-6 italic">"Dil baryeri məni həmişə qorxudurdu. CodeBase-in Azərbaycan dilində olması mənim üçün həyat qurtarıcı oldu."</p>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-slate-300 rounded-full overflow-hidden"><div class="w-full h-full bg-purple-500 flex items-center justify-center text-white font-bold">AK</div></div>
+                            <div>
+                                <div class="font-bold">Aysel Kərimova</div>
+                                <div class="text-xs text-slate-500">Data Analyst @ Azercell</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Review 3 -->
+                    <div class="bg-slate-50 p-8 rounded-3xl border border-slate-100 relative">
+                        <div class="flex gap-1 text-yellow-400 mb-4"><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i></div>
+                        <p class="text-slate-700 mb-6 italic">"Mentorların dəstəyi olmasaydı yəqin ki, yarımçıq qoyardım. Hər sualıma səbirlə cavab verdilər."</p>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-slate-300 rounded-full overflow-hidden"><div class="w-full h-full bg-green-500 flex items-center justify-center text-white font-bold">OƏ</div></div>
+                            <div>
+                                <div class="font-bold">Orxan Əliyev</div>
+                                <div class="text-xs text-slate-500">Tələbə @ ADNSU</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Events (Restored & ID Added) -->
+        <div id="events" class="bg-slate-900 py-20 text-white">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="flex justify-between items-end mb-10">
+                    <div>
+                        <h2 class="text-3xl font-bold">Gələcək Vebinarlar</h2>
+                        <p class="text-slate-400 mt-2">Pulsuz qoşul və sahəni kəşf et.</p>
+                    </div>
+                    <button class="text-blue-400 hover:text-white transition text-sm font-bold">Hamısına bax -></button>
+                </div>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-slate-800 p-6 rounded-2xl flex gap-6 items-center hover:bg-slate-700 transition cursor-pointer border border-slate-700">
+                        <div class="bg-slate-900 p-4 rounded-xl text-center min-w-[80px]">
+                            <div class="text-blue-500 font-bold text-xl">22</div>
+                            <div class="text-slate-400 text-xs uppercase">Noy</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-blue-400 font-bold mb-1 uppercase">Data Science</div>
+                            <h3 class="font-bold text-lg mb-1">Data Science-a İlk Addım</h3>
+                            <p class="text-slate-400 text-sm">Mentor: Cavid Ağayev (Senior Data Scientist)</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-800 p-6 rounded-2xl flex gap-6 items-center hover:bg-slate-700 transition cursor-pointer border border-slate-700">
+                        <div class="bg-slate-900 p-4 rounded-xl text-center min-w-[80px]">
+                            <div class="text-purple-500 font-bold text-xl">25</div>
+                            <div class="text-slate-400 text-xs uppercase">Noy</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-purple-400 font-bold mb-1 uppercase">Backend</div>
+                            <h3 class="font-bold text-lg mb-1">API nədir və necə qurulur?</h3>
+                            <p class="text-slate-400 text-sm">Mentor: Rəşad Vəliyev (Team Lead)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- --- COURSES PAGE --- -->
+    <section id="courses" class="pt-32 pb-20 bg-slate-50 min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-4xl font-bold text-slate-900 mb-4">Peşəkar Karyera Yolları</h2>
+                <p class="text-slate-600 text-lg">Bazarın tələbinə uyğun hazırlanmış, sıfırdan işə qəbul səviyyəsinə qədər aparan proqramlar.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 mb-12">
+                <!-- Data Science -->
+                <div class="bg-white rounded-3xl p-8 border border-slate-200 hover:shadow-2xl transition duration-300 relative overflow-hidden group flex flex-col">
+                    <div class="absolute top-0 right-0 bg-blue-600 text-white text-xs font-bold px-4 py-1.5 rounded-bl-2xl">POPULYAR</div>
+                    <div class="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mb-6 text-blue-600"><i data-lucide="database" class="w-7 h-7"></i></div>
+                    <h3 class="text-2xl font-bold text-slate-900 mb-2">Data Scientist</h3>
+                    <p class="text-slate-600 mb-6 text-sm flex-1">Python, Pandas və Machine Learning ilə gələcəyi proqnozlaşdır.</p>
+                    <div class="border-t border-slate-100 pt-6 space-y-3 text-sm">
+                        <div class="flex justify-between"><span class="text-slate-500">Maaş:</span> <span class="font-bold text-slate-900">1500 - 3000 AZN</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Müddət:</span> <span class="font-bold text-slate-900">6 Ay</span></div>
+                    </div>
+                    <button onclick="openProgramModal('ds')" class="mt-6 w-full py-3 bg-slate-900 text-white rounded-xl font-bold hover:bg-blue-700 transition">Proqrama Bax</button>
+                </div>
+
+                <!-- Backend -->
+                <div class="bg-white rounded-3xl p-8 border border-slate-200 hover:shadow-2xl transition duration-300 flex flex-col">
+                    <div class="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center mb-6 text-indigo-600"><i data-lucide="server" class="w-7 h-7"></i></div>
+                    <h3 class="text-2xl font-bold text-slate-900 mb-2">Backend Python</h3>
+                    <p class="text-slate-600 mb-6 text-sm flex-1">Django və FastAPI ilə güclü veb sistemlər və API-lar inşa et.</p>
+                    <div class="border-t border-slate-100 pt-6 space-y-3 text-sm">
+                        <div class="flex justify-between"><span class="text-slate-500">Maaş:</span> <span class="font-bold text-slate-900">1200 - 2500 AZN</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Müddət:</span> <span class="font-bold text-slate-900">5 Ay</span></div>
+                    </div>
+                    <button onclick="openProgramModal('backend')" class="mt-6 w-full py-3 border-2 border-slate-900 text-slate-900 rounded-xl font-bold hover:bg-slate-900 hover:text-white transition">Proqrama Bax</button>
+                </div>
+
+                <!-- Frontend -->
+                <div class="bg-white rounded-3xl p-8 border border-slate-200 hover:shadow-2xl transition duration-300 flex flex-col">
+                    <div class="w-14 h-14 bg-purple-50 rounded-2xl flex items-center justify-center mb-6 text-purple-600"><i data-lucide="layout" class="w-7 h-7"></i></div>
+                    <h3 class="text-2xl font-bold text-slate-900 mb-2">Frontend React</h3>
+                    <p class="text-slate-600 mb-6 text-sm flex-1">Müasir, sürətli və interaktiv istifadəçi interfeysləri (UI) yarat.</p>
+                    <div class="border-t border-slate-100 pt-6 space-y-3 text-sm">
+                        <div class="flex justify-between"><span class="text-slate-500">Maaş:</span> <span class="font-bold text-slate-900">1000 - 2200 AZN</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Müddət:</span> <span class="font-bold text-slate-900">4 Ay</span></div>
+                    </div>
+                    <button onclick="openProgramModal('frontend')" class="mt-6 w-full py-3 border-2 border-slate-900 text-slate-900 rounded-xl font-bold hover:bg-slate-900 hover:text-white transition">Proqrama Bax</button>
+                </div>
+
+                <!-- Mobile App -->
+                <div class="bg-white rounded-3xl p-8 border border-slate-200 hover:shadow-2xl transition duration-300 flex flex-col">
+                    <div class="w-14 h-14 bg-teal-50 rounded-2xl flex items-center justify-center mb-6 text-teal-600"><i data-lucide="smartphone" class="w-7 h-7"></i></div>
+                    <h3 class="text-2xl font-bold text-slate-900 mb-2">Mobile Flutter</h3>
+                    <p class="text-slate-600 mb-6 text-sm flex-1">iOS və Android üçün tək kodla sürətli mobil tətbiqlər hazırla.</p>
+                    <div class="border-t border-slate-100 pt-6 space-y-3 text-sm">
+                        <div class="flex justify-between"><span class="text-slate-500">Maaş:</span> <span class="font-bold text-slate-900">1500 - 2500 AZN</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Müddət:</span> <span class="font-bold text-slate-900">5 Ay</span></div>
+                    </div>
+                    <button onclick="openProgramModal('mobile')" class="mt-6 w-full py-3 border-2 border-slate-900 text-slate-900 rounded-xl font-bold hover:bg-slate-900 hover:text-white transition">Proqrama Bax</button>
+                </div>
+
+                <!-- Cyber Security -->
+                <div class="bg-white rounded-3xl p-8 border border-slate-200 hover:shadow-2xl transition duration-300 flex flex-col">
+                    <div class="w-14 h-14 bg-red-50 rounded-2xl flex items-center justify-center mb-6 text-red-600"><i data-lucide="shield-check" class="w-7 h-7"></i></div>
+                    <h3 class="text-2xl font-bold text-slate-900 mb-2">Cyber Security</h3>
+                    <p class="text-slate-600 mb-6 text-sm flex-1">Sistemlərin təhlükəsizliyini qoru, hücumları analiz et və pentest apar.</p>
+                    <div class="border-t border-slate-100 pt-6 space-y-3 text-sm">
+                        <div class="flex justify-between"><span class="text-slate-500">Maaş:</span> <span class="font-bold text-slate-900">2000 - 4000 AZN</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Müddət:</span> <span class="font-bold text-slate-900">7 Ay</span></div>
+                    </div>
+                    <button onclick="openProgramModal('cyber')" class="mt-6 w-full py-3 border-2 border-slate-900 text-slate-900 rounded-xl font-bold hover:bg-slate-900 hover:text-white transition">Proqrama Bax</button>
+                </div>
+
+                <!-- DevOps -->
+                <div class="bg-white rounded-3xl p-8 border border-slate-200 hover:shadow-2xl transition duration-300 flex flex-col">
+                    <div class="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center mb-6 text-orange-600"><i data-lucide="container" class="w-7 h-7"></i></div>
+                    <h3 class="text-2xl font-bold text-slate-900 mb-2">DevOps Engineer</h3>
+                    <p class="text-slate-600 mb-6 text-sm flex-1">Proqram təminatının hazırlanması prosesini avtomatlaşdır.</p>
+                    <div class="border-t border-slate-100 pt-6 space-y-3 text-sm">
+                        <div class="flex justify-between"><span class="text-slate-500">Maaş:</span> <span class="font-bold text-slate-900">2500 - 5000 AZN</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Müddət:</span> <span class="font-bold text-slate-900">6 Ay</span></div>
+                    </div>
+                    <button onclick="openProgramModal('devops')" class="mt-6 w-full py-3 border-2 border-slate-900 text-slate-900 rounded-xl font-bold hover:bg-slate-900 hover:text-white transition">Proqrama Bax</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- --- PRICING PAGE --- -->
+    <section id="pricing" class="pt-32 pb-20">
+        <div class="max-w-5xl mx-auto px-4">
+            <div class="bg-white rounded-[2rem] shadow-2xl overflow-hidden border border-slate-200 flex flex-col md:flex-row mb-16">
+                <div class="p-12 md:w-1/2 bg-slate-50 border-b md:border-b-0 md:border-r border-slate-100">
+                    <h3 class="text-xl font-bold text-slate-500 mb-4">Ənənəvi Kurslar</h3>
+                    <div class="text-4xl font-bold text-slate-400 mb-8 line-through decoration-red-400 decoration-2">300 AZN <span class="text-lg font-normal">/ay</span></div>
+                    <ul class="space-y-5 text-slate-500">
+                        <li class="flex gap-3"><i data-lucide="x-circle" class="text-red-400 shrink-0"></i> Şəhərin bir ucundan digərinə yol</li>
+                        <li class="flex gap-3"><i data-lucide="x-circle" class="text-red-400 shrink-0"></i> Cədvələ bağlılıq</li>
+                        <li class="flex gap-3"><i data-lucide="x-circle" class="text-red-400 shrink-0"></i> Praktika az</li>
+                    </ul>
+                </div>
+                <div class="p-12 md:w-1/2 bg-blue-600 text-white relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-yellow-400 text-yellow-900 text-xs font-bold px-4 py-1.5 rounded-bl-xl z-10">TÖVSİYƏ OLUNAN</div>
+                    <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-blue-500 rounded-full opacity-50 blur-3xl"></div>
+                    <h3 class="text-xl font-bold text-blue-100 mb-4">CodeBase Premium</h3>
+                    <div class="flex items-baseline gap-2 mb-8">
+                        <div class="text-5xl font-extrabold">19.99₼</div>
+                        <div class="text-blue-200 font-medium">/aylıq</div>
+                    </div>
+                    <ul class="space-y-5 text-blue-50 mb-10 relative z-10">
+                        <li class="flex gap-3"><i data-lucide="check-circle" class="text-green-300 shrink-0"></i> Limitsiz giriş</li>
+                        <li class="flex gap-3"><i data-lucide="check-circle" class="text-green-300 shrink-0"></i> Həftəlik Mentor görüşləri</li>
+                        <li class="flex gap-3"><i data-lucide="check-circle" class="text-green-300 shrink-0"></i> CV və Portfel</li>
+                    </ul>
+                    <button onclick="route('dashboard')" class="w-full bg-white text-blue-600 font-bold py-4 rounded-xl hover:bg-blue-50 transition shadow-lg relative z-10 transform active:scale-95">Abunə Olub Başla</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- --- DASHBOARD --- -->
+    <section id="dashboard" class="h-screen bg-[#0f172a] text-white overflow-hidden flex flex-col md:flex-row">
+        <!-- Sidebar -->
+        <div class="w-full md:w-20 lg:w-64 bg-[#0b1120] border-r border-slate-800 flex flex-col justify-between z-20">
+            <div>
+                <div class="h-16 flex items-center px-6 border-b border-slate-800 cursor-pointer" onclick="route('home')">
+                    <div class="bg-blue-600 p-1.5 rounded-lg mr-3">
+                        <i data-lucide="code-2" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <span class="font-bold text-lg hidden lg:block">CodeBase</span>
+                </div>
+                <div class="p-4 space-y-2">
+                    <div onclick="activateNavItem(this, 'lessons')" class="nav-item active flex items-center gap-3 px-3 py-3 rounded-xl cursor-pointer transition">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                        <span class="hidden lg:block font-medium">Dərslərim</span>
+                    </div>
+                    <div onclick="activateNavItem(this, 'leaderboard')" class="nav-item flex items-center gap-3 px-3 py-3 rounded-xl cursor-pointer transition">
+                        <i data-lucide="trophy" class="w-5 h-5"></i>
+                        <span class="hidden lg:block font-medium">Liderlər</span>
+                    </div>
+                    <div onclick="activateNavItem(this, 'settings')" class="nav-item flex items-center gap-3 px-3 py-3 rounded-xl cursor-pointer transition">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                        <span class="hidden lg:block font-medium">Tənzimləmələr</span>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4">
+                <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700 hidden lg:block">
+                    <div class="text-xs text-slate-400 mb-2">Gündəlik Hədəf</div>
+                    <div class="w-full bg-slate-700 h-1.5 rounded-full mb-2">
+                        <div class="bg-green-500 w-3/4 h-full rounded-full"></div>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-300">
+                        <span>XP: 450/600</span>
+                        <i data-lucide="flame" class="w-3 h-3 text-orange-500"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="flex-1 flex flex-col overflow-hidden dark-scroll">
+            <!-- Topbar -->
+            <div class="h-16 bg-[#0f172a] border-b border-slate-800 flex justify-between items-center px-6 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-slate-500 text-sm font-medium">Python Əsasları /</span>
+                    <span class="text-white font-bold text-sm">Modul 1.2: Dəyişənlər</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-xs font-bold border border-slate-600">ME</div>
+                </div>
+            </div>
+
+            <!-- Split View -->
+            <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+                <!-- Task -->
+                <div class="w-full md:w-1/3 bg-[#0f172a] border-r border-slate-800 flex flex-col overflow-y-auto">
+                    <div class="flex border-b border-slate-800">
+                        <button class="flex-1 py-3 text-sm font-bold text-blue-400 border-b-2 border-blue-500 bg-[#1e293b]">Tapşırıq</button>
+                        <button onclick="alert('Mentor 5 dəqiqəyə qoşulacaq.')" class="flex-1 py-3 text-sm font-bold text-slate-500 hover:text-white transition">Mentor</button>
+                    </div>
+                    <div class="p-6">
+                        <h2 class="text-xl font-bold text-white mb-4">Ev Qiyməti Hesablanması</h2>
+                        <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                            1. <code>qiymet</code> dəyişəni yarat: <strong>150000</strong>.
+                            <br>
+                            2. <code>lokasiya</code> dəyişəni yarat: <strong>"Bakı"</strong>.
+                            <br>
+                            3. <code>print()</code> funksiyası ilə nəticəni göstər.
+                        </p>
+                        <div class="bg-[#1e293b] border border-slate-700 rounded-lg p-4 mb-6">
+                            <h4 class="text-xs text-slate-500 uppercase font-bold mb-2">Gözlənilən Nəticə:</h4>
+                            <code class="text-green-400 text-xs font-mono">
+                                Ev: Bakı<br>
+                                Qiymət: 150000 AZN
+                            </code>
+                        </div>
+                        <button onclick="alert('İpucu: Dəyişənlərə qiymət mənimsətmək üçün = işarəsindən istifadə edin.')" class="w-full py-2.5 bg-blue-600/10 text-blue-400 border border-blue-600/20 rounded-lg text-sm font-bold hover:bg-blue-600/20 transition flex items-center justify-center gap-2">
+                            <i data-lucide="lightbulb" class="w-4 h-4"></i> İpucu Al
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Editor -->
+                <div class="w-full md:w-2/3 bg-[#1e1e2e] flex flex-col">
+                    <div class="flex bg-[#18181b] border-b border-slate-800 text-xs items-center">
+                         <div onclick="switchTab('main')" id="tab-main" class="px-4 py-2.5 cursor-pointer flex items-center gap-2 tab-active">
+                            <i data-lucide="file-code" class="w-3 h-3 text-blue-400"></i> main.py
+                        </div>
+                        <div onclick="switchTab('config')" id="tab-config" class="px-4 py-2.5 cursor-pointer flex items-center gap-2 border-r border-slate-800 tab-inactive">
+                            <i data-lucide="file-json" class="w-3 h-3 text-yellow-400"></i> config.json
+                        </div>
+                        <div class="ml-auto px-3 flex gap-2">
+                             <button onclick="saveCode()" class="text-slate-400 hover:text-white" title="Yadda Saxla"><i data-lucide="save" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                    <div class="flex-1 flex relative font-mono text-sm">
+                        <div class="bg-[#1e1e2e] text-slate-600 w-12 py-4 text-right pr-3 border-r border-slate-800/50 select-none leading-6">1<br>2<br>3<br>4<br>5<br>6<br>7</div>
+                        <textarea id="editor-area" class="flex-1 bg-transparent text-blue-100 p-4 focus:outline-none resize-none leading-6" spellcheck="false">
+# Kodu bura yaz:
+qiymet = 150000
+lokasiya = "Bakı"
+
+print(f"Ev: {lokasiya}")
+print(f"Qiymət: {qiymet} AZN")</textarea>
+                    </div>
+                    <div class="h-48 bg-[#0f172a] border-t border-slate-800 flex flex-col transition-all duration-300" id="terminal-container">
+                         <div class="flex justify-between items-center px-4 py-2 bg-[#1e293b] border-b border-slate-800">
+                            <div class="flex gap-3">
+                                <span class="text-xs font-bold text-slate-400 uppercase flex items-center gap-2 cursor-pointer hover:text-white" onclick="toggleTerminal()">
+                                    <i data-lucide="terminal-square" class="w-3 h-3"></i> Terminal
+                                </span>
+                                <span class="text-xs text-slate-500 hover:text-white cursor-pointer" onclick="clearTerminal()">Clear</span>
+                            </div>
+                            <button id="run-btn" onclick="runCode()" class="bg-green-600 hover:bg-green-500 text-white px-4 py-1 rounded text-xs font-bold flex items-center gap-2 transition shadow-lg shadow-green-900/20">
+                                <i data-lucide="play" class="w-3 h-3 fill-current"></i> <span id="run-text">Kodu İşlət</span>
+                            </button>
+                        </div>
+                        <div id="terminal-output" class="p-4 font-mono text-sm text-slate-300 overflow-y-auto flex-1">
+                            <span class="opacity-50 italic">> Nəticəni görmək üçün 'Kodu İşlət' düyməsini sıxın...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- --- FOOTER --- -->
+    <footer class="bg-white border-t border-slate-200 pt-16 pb-8 text-slate-600">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-1">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="bg-blue-600 p-1.5 rounded-lg"><i data-lucide="code-2" class="w-5 h-5 text-white"></i></div>
+                        <span class="text-xl font-bold text-slate-900">CodeBase</span>
+                    </div>
+                    <p class="text-sm leading-relaxed mb-6">Azərbaycanın İT gələcəyini kodlayırıq. Hər kəs üçün əlçatan təhsil.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-4">Platforma</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li><a href="#" onclick="route('courses')" class="hover:text-blue-600 transition">Karyera Yolları</a></li>
+                        <li><a href="#" onclick="route('pricing')" class="hover:text-blue-600 transition">Qiymətlər</a></li>
+                        <li><a href="#" class="hover:text-blue-600 transition">Mentorlar</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-4">Əlaqə</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4"></i> Bakı ş, Nizami küç 124</li>
+                        <li class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4"></i> support@codebase.az</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-slate-100 pt-8 text-center text-xs text-slate-500">
+                <p>© 2025 CodeBase Inc. Bütün hüquqlar qorunur.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LOGIN MODAL -->
+    <div id="login-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] hidden flex items-center justify-center fade-in">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md relative">
+            <button onclick="closeLoginModal()" class="absolute right-4 top-4 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <div class="text-center mb-6">
+                <h3 class="text-2xl font-bold text-slate-900">Xoş Gəldiniz</h3>
+                <p class="text-slate-500 text-sm">Tədris panelinə daxil olun</p>
+            </div>
+            <input type="email" placeholder="Email" class="w-full border border-slate-300 p-3 rounded-xl mb-3 outline-none">
+            <input type="password" placeholder="Şifrə" class="w-full border border-slate-300 p-3 rounded-xl mb-6 outline-none">
+            <button onclick="loginAction()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition">Daxil Ol</button>
+        </div>
+    </div>
+
+    <!-- PROGRAM DETAILS MODAL -->
+    <div id="program-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] hidden flex items-center justify-center fade-in p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl relative overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="bg-slate-900 text-white p-8 relative shrink-0">
+                <button onclick="closeProgramModal()" class="absolute right-6 top-6 text-slate-400 hover:text-white bg-white/10 p-2 rounded-full transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <div class="inline-block px-3 py-1 bg-blue-600 rounded-lg text-xs font-bold mb-4" id="modal-tag">POPULYAR</div>
+                <h2 class="text-3xl font-bold mb-2" id="modal-title">Data Scientist</h2>
+                <p class="text-slate-400 text-lg" id="modal-desc">Python, Pandas və Machine Learning ilə gələcəyi proqnozlaşdır.</p>
+            </div>
+            
+            <div class="p-8 overflow-y-auto custom-scrollbar">
+                <div class="grid grid-cols-3 gap-4 mb-8 text-center">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <div class="text-xs text-slate-500 uppercase font-bold">Maaş</div>
+                        <div class="font-bold text-slate-900" id="modal-salary">1500+ AZN</div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <div class="text-xs text-slate-500 uppercase font-bold">Müddət</div>
+                        <div class="font-bold text-slate-900" id="modal-duration">6 Ay</div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <div class="text-xs text-slate-500 uppercase font-bold">Səviyyə</div>
+                        <div class="font-bold text-slate-900">Sıfırdan</div>
+                    </div>
+                </div>
+
+                <h3 class="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2"><i data-lucide="map" class="w-5 h-5 text-blue-600"></i> Tədris Planı (Roadmap)</h3>
+                <div class="space-y-0 pl-4 border-l-2 border-slate-100 ml-2 relative" id="modal-roadmap"></div>
+            </div>
+
+            <div class="p-6 border-t border-slate-100 bg-slate-50 shrink-0 flex justify-between items-center">
+                <div>
+                    <span class="text-xs text-slate-500 uppercase font-bold">Aylıq Ödəniş</span>
+                    <div class="text-2xl font-extrabold text-slate-900">19.99₼</div>
+                </div>
+                <button onclick="loginAction()" class="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-700 transition shadow-lg">Kursa Qoşul</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Data for Courses
+        const courseData = {
+            'ds': {
+                title: 'Data Scientist',
+                desc: 'Python, Pandas və Machine Learning modelləri quraraq böyük verilənləri analiz etməyi öyrən.',
+                salary: '1500 - 3000 AZN',
+                duration: '6 Ay',
+                tag: 'POPULYAR',
+                modules: ['Python Proqramlaşdırma Əsasları', 'Verilənlərin Analizi: Pandas', 'Data Vizuallaşdırma', 'SQL ilə İş', 'Machine Learning Giriş', 'Final Layihə']
+            },
+            'backend': {
+                title: 'Backend Python',
+                desc: 'Django və FastAPI istifadə edərək sürətli, təhlükəsiz veb sistemlər qur.',
+                salary: '1200 - 2500 AZN',
+                duration: '5 Ay',
+                tag: 'TƏLƏBATLI',
+                modules: ['Python OOP', 'Verilənlər Bazası (PostgreSQL)', 'Django Framework', 'REST API (DRF)', 'Docker', 'Final Layihə']
+            },
+            'frontend': {
+                title: 'Frontend React',
+                desc: 'HTML, CSS, Javascript və React.js ilə müasir interfeyslər yarat.',
+                salary: '1000 - 2200 AZN',
+                duration: '4 Ay',
+                tag: 'KREATIV',
+                modules: ['HTML5 & CSS3', 'Modern JavaScript', 'React.js', 'Redux', 'API İnteqrasiyası', 'Final Layihə']
+            },
+            'mobile': {
+                title: 'Mobile Flutter',
+                desc: 'iOS və Android üçün tək kodla sürətli mobil tətbiqlər.',
+                salary: '1500 - 2500 AZN',
+                duration: '5 Ay',
+                tag: 'TREND',
+                modules: ['Dart Dili', 'Flutter Widgets', 'Navigation', 'State Management', 'Firebase', 'Final Layihə']
+            },
+            'cyber': {
+                title: 'Cyber Security',
+                desc: 'Sistemləri qoru, zəiflikləri tap və Etik Haker ol.',
+                salary: '2000 - 4000 AZN',
+                duration: '7 Ay',
+                tag: 'YÜKSƏK GƏLİR',
+                modules: ['Linux & Network', 'Python Hacking', 'Web Security', 'Penetration Testing', 'Cryptography', 'CTF Yarışı']
+            },
+            'devops': {
+                title: 'DevOps Engineer',
+                desc: 'Proqram təminatının hazırlanması prosesini avtomatlaşdır.',
+                salary: '2500 - 5000 AZN',
+                duration: '6 Ay',
+                tag: 'MÜHƏNDİSLİK',
+                modules: ['Linux Admin', 'Docker', 'CI/CD Pipelines', 'Kubernetes', 'Cloud (AWS)', 'Final Deployment']
+            }
+        };
+
+        // Functions
+        function openProgramModal(key) {
+            const data = courseData[key];
+            document.getElementById('modal-title').innerText = data.title;
+            document.getElementById('modal-desc').innerText = data.desc;
+            document.getElementById('modal-salary').innerText = data.salary;
+            document.getElementById('modal-duration').innerText = data.duration;
+            document.getElementById('modal-tag').innerText = data.tag;
+            
+            const container = document.getElementById('modal-roadmap');
+            container.innerHTML = '';
+            data.modules.forEach((m, i) => {
+                container.innerHTML += `
+                    <div class="step-connector relative pb-8 pl-6 group">
+                        <span class="absolute -left-[9px] top-1 w-5 h-5 rounded-full bg-white border-4 border-blue-600 group-hover:scale-125 transition"></span>
+                        <h4 class="font-bold text-slate-900 text-sm">Modul ${i + 1}</h4>
+                        <p class="text-slate-600 text-sm mt-1">${m}</p>
+                    </div>`;
+            });
+            document.getElementById('program-modal').classList.remove('hidden');
+            document.getElementById('program-modal').classList.add('flex');
+        }
+        function closeProgramModal() {
+            document.getElementById('program-modal').classList.add('hidden');
+            document.getElementById('program-modal').classList.remove('flex');
+        }
+
+        function route(pageId, subId = null) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(pageId);
+            if (target) target.classList.add('active');
+            
+            // Dashboard specific UI logic
+            const isDashboard = pageId === 'dashboard';
+            document.querySelector('footer').style.display = isDashboard ? 'none' : 'block';
+            document.querySelector('nav').style.display = isDashboard ? 'none' : 'flex';
+            document.body.style.overflow = isDashboard ? 'hidden' : 'auto';
+
+            if (subId) {
+                setTimeout(() => {
+                    const el = document.getElementById(subId);
+                    if(el) el.scrollIntoView({behavior: 'smooth'});
+                }, 100);
+            } else {
+                window.scrollTo(0, 0);
+            }
+        }
+
+        // Stats Animation
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if(e.isIntersecting) {
+                    e.target.querySelectorAll('.counter').forEach(c => {
+                        const target = +c.getAttribute('data-target');
+                        let curr = 0;
+                        const inc = target / 50;
+                        const update = () => {
+                            curr += inc;
+                            if(curr < target) { c.innerText = Math.ceil(curr); requestAnimationFrame(update); }
+                            else c.innerText = target + (target > 100 ? "+" : "%");
+                        };
+                        update();
+                    });
+                    observer.unobserve(e.target);
+                }
+            });
+        }, {threshold: 0.5});
+        if(document.getElementById('stats-section')) observer.observe(document.getElementById('stats-section'));
+
+        // Animation Reveal
+        const revObserver = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+        });
+        document.querySelectorAll('.fade-up').forEach(e => revObserver.observe(e));
+
+        // --- DASHBOARD FUNCTIONS ---
+        function runCode() {
+            const btn = document.getElementById('run-btn');
+            const txt = document.getElementById('run-text');
+            const term = document.getElementById('terminal-output');
+            
+            // Loading State
+            btn.classList.remove('bg-green-600', 'hover:bg-green-500');
+            btn.classList.add('bg-yellow-600', 'cursor-wait');
+            txt.innerText = 'İcra olunur...';
+            term.innerHTML = `<span class='text-yellow-500'>Compiling...</span>`;
+
+            setTimeout(() => {
+                term.innerHTML = `
+<span class='text-green-400'>root@codebase:~$ python main.py</span>
+Ev: Bakı
+Qiymət: 150000 AZN
+
+<span class='text-green-500 font-bold block mt-4'>[✔] Bütün testlər uğurla keçdi!</span>
+<span class='text-blue-400 block'>+50 XP qazandınız 🎉</span>`;
+                
+                // Reset Button
+                btn.classList.add('bg-green-600', 'hover:bg-green-500');
+                btn.classList.remove('bg-yellow-600', 'cursor-wait');
+                txt.innerText = 'Kodu İşlət';
+            }, 1500);
+        }
+
+        function clearTerminal() {
+            document.getElementById('terminal-output').innerHTML = `<span class="opacity-50 italic">> Terminal təmizləndi.</span>`;
+        }
+
+        function toggleTerminal() {
+            const term = document.getElementById('terminal-container');
+            term.classList.toggle('h-12'); // Collapsed height
+            term.classList.toggle('h-48'); // Expanded height
+        }
+
+        function switchTab(tab) {
+            const main = document.getElementById('tab-main');
+            const conf = document.getElementById('tab-config');
+            const area = document.getElementById('editor-area');
+
+            if(tab === 'main') {
+                main.classList.add('tab-active'); main.classList.remove('tab-inactive');
+                conf.classList.add('tab-inactive'); conf.classList.remove('tab-active');
+                area.value = `# Kodu bura yaz:
+qiymet = 150000
+lokasiya = "Bakı"
+
+print(f"Ev: {lokasiya}")
+print(f"Qiymət: {qiymet} AZN")`;
+            } else {
+                conf.classList.add('tab-active'); conf.classList.remove('tab-inactive');
+                main.classList.add('tab-inactive'); main.classList.remove('tab-active');
+                area.value = `{
+  "editor": "vscode",
+  "theme": "dark",
+  "language": "az"
+}`;
+            }
+        }
+
+        function saveCode() {
+            const btn = document.querySelector('button[title="Yadda Saxla"]');
+            const originalIcon = btn.innerHTML;
+            btn.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-green-500"></i>`;
+            lucide.createIcons();
+            setTimeout(() => {
+                btn.innerHTML = originalIcon;
+                lucide.createIcons();
+            }, 2000);
+        }
+
+        function activateNavItem(el, type) {
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            if(type === 'leaderboard') alert('Liderlər cədvəli tezliklə aktiv olacaq!');
+            if(type === 'settings') alert('Tənzimləmələr paneli açılır...');
+        }
+
+        // Auth Logic
+        function openLoginModal() { document.getElementById('login-modal').classList.remove('hidden'); }
+        function closeLoginModal() { document.getElementById('login-modal').classList.add('hidden'); }
+        function loginAction() { closeLoginModal(); route('dashboard'); }
+    </script>
+</body>
+</html>
